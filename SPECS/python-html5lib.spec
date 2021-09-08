@@ -1,41 +1,51 @@
-%global modulename html5lib
+%global srcname html5lib
+Name:           python-%{srcname}
+Summary:        A python based HTML parser/tokenizer
+Version:        1.1
+Release:        4%{?dist}
+Epoch:          1
+License:        MIT
+URL:            https://github.com/html5lib/html5lib-python
+Source0:        %pypi_source
 
-Name:		python-%{modulename}
-Summary:	A python based HTML parser/tokenizer
-Version:	0.999999999
-Release:	6%{?dist}
-Epoch:		1
-Group:		Development/Libraries
-License:	MIT
-URL:		https://pypi.python.org/pypi/%{modulename}
-Source0:        https://github.com/html5lib/html5lib-python/archive/%{version}.tar.gz
-BuildArch:	noarch
+# Fix compatibility with pytest 6
+Patch1:         %{url}/pull/506.patch
+
+BuildArch:      noarch
+
+%?python_enable_dependency_generator
 
 %description
 A python based HTML parser/tokenizer based on the WHATWG HTML5 
 specification for maximum compatibility with major desktop web browsers.
 
-%package -n python3-%{modulename}
-Summary:	A python based HTML parser/tokenizer 
-Group:		Development/Libraries 
 
-Requires:	python3-six
-Requires:	python3-webencodings
-BuildRequires:	python3-devel
-BuildRequires:	python3-setuptools
-#BuildRequires:	python3-nose
-#BuildRequires:	python3-pytest
-BuildRequires:	python3-six
-BuildRequires:	python3-webencodings
-%{?python_provide:%python_provide python3-%{modulename}}
+%package -n python3-%{srcname}
+Summary:        %summary
+BuildRequires:    python3-devel
+BuildRequires:    python3-setuptools
 
-%description -n python3-%{modulename}
+# Test deps
+BuildRequires:  python3dist(mock)
+BuildRequires:  python3dist(pytest)
+BuildRequires:  python3dist(pytest-expect)
+BuildRequires:  python3dist(six)
+BuildRequires:  python3dist(webencodings)
+
+# Optional test deps:
+BuildRequires:  python3dist(chardet)
+BuildRequires:  python3dist(genshi)
+BuildRequires:  python3dist(lxml)
+
+%{?python_provide:%python_provide python3-%{srcname}}
+
+%description -n python3-%{srcname}
 A python based HTML parser/tokenizer based on the WHATWG HTML5 
 specification for maximum compatibility with major desktop web browsers.
 
 
 %prep
-%autosetup -n %{modulename}-python-%{version} 
+%autosetup -p1 -n %{srcname}-%{version}
 
 %build
 %py3_build
@@ -44,21 +54,71 @@ specification for maximum compatibility with major desktop web browsers.
 %install
 %py3_install
 
-%check
-# Tests no longer run, see https://bugzilla.redhat.com/show_bug.cgi?id=1593231
-#{__python3} -m pytest
 
-%files -n python3-%{modulename}
+%check
+%pytest
+
+
+%files -n python3-%{srcname}
 %license LICENSE 
 %doc CHANGES.rst README.rst
-%{python3_sitelib}/%{modulename}-*.egg-info
-%{python3_sitelib}/%{modulename}
+%{python3_sitelib}/%{srcname}-*.egg-info/
+%{python3_sitelib}/%{srcname}/
 
 
 %changelog
-* Tue Jun 19 2018 Petr Viktorin <pviktori@redhat.com> - 1:0.999999999-6
-- Drop the python2 subpackage
-  https://bugzilla.redhat.com/show_bug.cgi?id=1590670
+* Wed Jan 27 2021 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.1-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
+
+* Mon Aug 10 2020 Miro Hrončok <mhroncok@redhat.com> - 1:1.1-3
+- Fix compatibility with pytest 6
+
+* Wed Jul 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.1-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_33_Mass_Rebuild
+
+* Wed Jul 01 2020 Charalampos Stratakis <cstratak@redhat.com> - 1:1.1-1
+- Update to 1.1 (#1849837)
+- Use pytest 5
+
+* Sat May 30 2020 Miro Hrončok <mhroncok@redhat.com> - 1:1.0.1-10
+- Use pytest 4
+
+* Sat May 23 2020 Miro Hrončok <mhroncok@redhat.com> - 1:1.0.1-9
+- Rebuilt for Python 3.9
+
+* Thu Jan 30 2020 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.0.1-8
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
+
+* Mon Sep 16 2019 Miro Hrončok <mhroncok@redhat.com> - 1:1.0.1-7
+- Drop python2-html5lib
+
+* Mon Aug 26 2019 Miro Hrončok <mhroncok@redhat.com> - 1:1.0.1-6
+- Reduce Python 2 build dependencies
+
+* Fri Aug 16 2019 Miro Hrončok <mhroncok@redhat.com> - 1:1.0.1-5
+- Rebuilt for Python 3.8
+
+* Fri Jul 26 2019 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.0.1-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
+* Sat Feb 02 2019 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.0.1-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
+
+* Mon Sep 24 2018 Miro Hrončok <mhroncok@redhat.com> - 1:1.0.1-2
+- Fix dire deprecation warnings (#1627071)
+
+* Mon Aug 20 2018 Miro Hrončok <mhroncok@redhat.com> - 1:1.0.1-1
+- Update to 1.0.1 (#1584176)
+
+* Sat Jul 14 2018 Fedora Release Engineering <releng@fedoraproject.org> - 1:0.999999999-8
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_29_Mass_Rebuild
+
+* Sat Jun 16 2018 Miro Hrončok <mhroncok@redhat.com> - 1:0.999999999-7
+- Rebuilt for Python 3.7
+
+* Mon Feb 12 2018 Iryna Shcherbina <ishcherb@redhat.com> - 1:0.999999999-6
+- Update Python 2 dependency declarations to new packaging standards
+  (See https://fedoraproject.org/wiki/FinalizingFedoraSwitchtoPython3)
 
 * Fri Feb 09 2018 Fedora Release Engineering <releng@fedoraproject.org> - 1:0.999999999-5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
