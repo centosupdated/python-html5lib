@@ -1,7 +1,7 @@
 Name:           python-html5lib
 Summary:        A python based HTML parser/tokenizer
 Version:        1.1
-Release:        27%{?dist}
+Release:        28%{?dist}
 Epoch:          1
 License:        MIT
 URL:            https://github.com/html5lib/html5lib-python
@@ -35,9 +35,6 @@ Summary:        %{summary}
 A python based HTML parser/tokenizer based on the WHATWG HTML5 
 specification for maximum compatibility with major desktop web browsers.
 
-%pyproject_extras_subpkg -n python3-html5lib lxml genshi chardet all
-
-
 %prep
 %autosetup -p1 -n html5lib-%{version}
 
@@ -47,7 +44,7 @@ sed -i 's/from mock import/from unittest.mock import/' html5lib/tests/test_meta.
 
 
 %generate_buildrequires
-%pyproject_buildrequires -x all
+%pyproject_buildrequires
 
 %build
 %pyproject_wheel
@@ -67,6 +64,9 @@ sed -i 's/from mock import/from unittest.mock import/' html5lib/tests/test_meta.
 
 
 %changelog
+* Tue Feb 11 2025 Joel Capitao <jcapitao@redhat.com> - 1:1.1-28
+- Do not ship the subpackages
+
 * Sat Jan 18 2025 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.1-27
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_42_Mass_Rebuild
 
